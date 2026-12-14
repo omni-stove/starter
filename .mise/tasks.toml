@@ -1,0 +1,23 @@
+[install]
+description = "Install the repo's dependencies (none beyond the tools in mise.toml)"
+run = ":"
+
+[setup]
+description = "Install dependencies and skill-kit, then sync (run by make setup)"
+depends = ["install"]
+run = [
+  "curl -fsSL https://raw.githubusercontent.com/omni-stove/skill-kit/main/install.sh | sh",
+  "skill-kit code sync",
+]
+
+[update]
+description = "Pull skill-kit and re-sync this repo"
+run = "skill-kit code update"
+
+[lint]
+description = "Lint install.sh and its tests with shellcheck and the workflows with actionlint (CI entry point)"
+run = ["shellcheck install.sh install.bats", "actionlint"]
+
+[test]
+description = "Run the bats tests of install.sh (CI entry point)"
+run = "bats install.bats"
