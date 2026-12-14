@@ -41,11 +41,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install the tools in mise.toml
-        uses: jdx/mise-action@v5
+      # shellcheck は ubuntu-latest に入っているものを使う
+      - name: Shellcheck
+        run: shellcheck install.sh install.bats
 
-      - name: Lint
-        run: mise run lint
+      - name: Actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" | tar -xz -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint"
 
   test:
     needs: precheck
@@ -57,11 +63,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install the tools in mise.toml
-        uses: jdx/mise-action@v5
-
       - name: Test
-        run: mise run test
+        env:
+          BATS_VERSION: "1.14.0"
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/bats"
+          curl -fsSL "https://github.com/bats-core/bats-core/archive/refs/tags/v${BATS_VERSION}.tar.gz" | tar -xz -C "$RUNNER_TEMP/bats" --strip-components=1
+          "$RUNNER_TEMP/bats/bin/bats" install.bats
 
   ci:
     needs: [precheck, checks, lint, test]
